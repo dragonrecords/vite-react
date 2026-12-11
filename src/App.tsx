@@ -1,17 +1,15 @@
-'use client'
-
 import { useState } from 'react'
-import { registrarUsuario } from './actions/registrar'
+import { supabase } from './lib/supabase'
 
 const DEPARTAMENTOS = [
   'Capital', 'General Alvear', 'Godoy Cruz', 'Guaymallén', 'Junín', 'La Paz',
   'Las Heras', 'Lavalle', 'Luján de Cuyo', 'Maipú', 'Malargüe', 'Rivadavia',
   'San Carlos', 'San Martín', 'San Rafael', 'Santa Rosa', 'Tunuyán', 'Tupungato'
-] as const
+]
 
-const GENEROS = ['Masculino', 'Femenino', 'Otro', 'Prefiero no decir'] as const
+const GENEROS = ['Masculino', 'Femenino', 'Otro', 'Prefiero no decir']
 
-export default function RegistroPage() {
+export default function App() {
   const [estado, setEstado] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [mensaje, setMensaje] = useState('')
 
@@ -20,14 +18,14 @@ export default function RegistroPage() {
     setEstado('loading')
     setMensaje('')
 
-    const formData = new FormData(e.currentTarget)
-    const nombre = formData.get('nombre') as string
-    const apellido = formData.get('apellido') as string
-    const genero = formData.get('genero') as string
-    const telefono = formData.get('telefono') as string
-    const email = formData.get('email') as string
-    const edad = Number(formData.get('edad'))
-    const departamento = formData.get('departamento') as string
+    const form = e.target as HTMLFormElement
+    const nombre = (form.elements.namedItem('nombre') as HTMLInputElement).value
+    const apellido = (form.elements.namedItem('apellido') as HTMLInputElement).value
+    const genero = (form.elements.namedItem('genero') as HTMLSelectElement).value
+    const telefono = (form.elements.namedItem('telefono') as HTMLInputElement).value
+    const email = (form.elements.namedItem('email') as HTMLInputElement).value
+    const edad = Number((form.elements.namedItem('edad') as HTMLInputElement).value)
+    const departamento = (form.elements.namedItem('departamento') as HTMLSelectElement).value
 
     if (!nombre || !apellido || !genero || !telefono || !email || !departamento) {
       setEstado('error')
@@ -36,37 +34,17 @@ export default function RegistroPage() {
       return
     }
 
-    if (!/^\d+$/.test(String(edad)) || edad < 0 || edad > 120) {
+    const { error } = await supabase
+      .from('registros')
+      .insert([{ nombre, apellido, genero, telefono, email, edad, departamento }])
+
+    if (error) {
       setEstado('error')
-      setMensaje('Edad inválida')
-      setEstado('idle')
-      return
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setEstado('error')
-      setMensaje('Email inválido')
-      setEstado('idle')
-      return
-    }
-
-    const resultado = await registrarUsuario({
-      nombre,
-      apellido,
-      genero: genero as typeof GENEROS[number],
-      telefono,
-      email,
-      edad,
-      departamento: departamento as typeof DEPARTAMENTOS[number],
-    })
-
-    if (resultado.ok) {
+      setMensaje(error.message || 'Error al guardar el registro')
+    } else {
       setEstado('success')
       setMensaje('Bienvenido/a a las fuerzas del Joni')
-      ;(e.currentTarget as HTMLFormElement).reset()
-    } else {
-      setEstado('error')
-      setMensaje(resultado.error || 'Error al guardar el registro')
+      ;(e.target as HTMLFormElement).reset()
     }
     setEstado('idle')
   }
@@ -112,28 +90,4 @@ export default function RegistroPage() {
 
         <div style={{ gridColumn: 'span 2' }}>
           <label style={{ display: 'block', marginBottom: '0.25rem', fontWeight: 600 }}>Correo electrónico</label>
-          <input name="email" type="email" required style={{ width: '100%', padding: '0.5rem' }} />
-        </div>
-
-        <div style={{ gridColumn: 'span 2' }}>
-          <label style={{ display: 'block', marginBottom: '0.25rem', fontWeight: 600 }}>Edad</label>
-          <input name="edad" type="number" min="0" max="120" required style={{ width: '100%', padding: '0.5rem' }} />
-        </div>
-
-        <div style={{ gridColumn: 'span 2' }}>
-          <label style={{ display: 'block', marginBottom: '0.25rem', fontWeight: 600 }}>Departamento</label>
-          <select name="departamento" required style={{ width: '100%', padding: '0.5rem' }}>
-            <option value="">Seleccioná</option>
-            {DEPARTAMENTOS.map(d => <option key={d} value={d}>{d}</option>)}
-          </select>
-        </div>
-
-        <div style={{ gridColumn: 'span 2', marginTop: '0.5rem' }}>
-          <button type="submit" disabled={estado === 'loading'} style={{ padding: '0.7rem 1.5rem', background: '#2563eb', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '1rem' }}>
-            {estado === 'loading' ? 'Guardando...' : 'Registrarse'}
-          </button>
-        </div>
-      </form>
-    </main>
-  )
-}
+          <input name="email" type="email" required style={{ width: '100%', padding: '0.
