@@ -9,6 +9,6 @@ export const supabaseConfigError: string | null =
     : null
 
 export const supabase: SupabaseClient = createClient(
-  supabaseUrl || 'https://sin-configurar.supabase.co',
-  supabaseAnonKey || 'sin-configurar',
+  supabaseUrl || 'https://nenuhkxqvocdqvvuohfy.supabase.co/rest/v1/',
+  supabaseAnonKey || 'sb_publishable_hYNSPt1i4QccCQuoLvphOA_yuFpqAnt',
 )
