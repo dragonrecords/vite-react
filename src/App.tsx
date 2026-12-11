@@ -90,4 +90,28 @@ export default function App() {
 
         <div style={{ gridColumn: 'span 2' }}>
           <label style={{ display: 'block', marginBottom: '0.25rem', fontWeight: 600 }}>Correo electrónico</label>
-          <input name="email" type="email" required style={{ width: '100%', padding: '0.
+          <input name="email" type="email" required style={{ width: '100%', padding: '0.5rem' }} />
+        </div>
+
+        <div style={{ gridColumn: 'span 2' }}>
+          <label style={{ display: 'block', marginBottom: '0.25rem', fontWeight: 600 }}>Edad</label>
+          <input name="edad" type="number" min="0" max="120" required style={{ width: '100%', padding: '0.5rem' }} />
+        </div>
+
+        <div style={{ gridColumn: 'span 2' }}>
+          <label style={{ display: 'block', marginBottom: '0.25rem', fontWeight: 600 }}>Departamento</label>
+          <select name="departamento" required style={{ width: '100%', padding: '0.5rem' }}>
+            <option value="">Seleccioná</option>
+            {DEPARTAMENTOS.map(d => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </div>
+
+        <div style={{ gridColumn: 'span 2', marginTop: '0.5rem' }}>
+          <button type="submit" disabled={estado === 'loading'} style={{ padding: '0.7rem 1.5rem', background: '#2563eb', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '1rem' }}>
+            {estado === 'loading' ? 'Guardando...' : 'Registrarse'}
+          </button>
+        </div>
+      </form>
+    </main>
+  )
+}
